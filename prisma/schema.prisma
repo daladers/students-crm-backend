@@ -1,0 +1,40 @@
+generator client {
+    provider = "prisma-client"
+    output   = "./generated/prisma"
+}
+
+datasource db {
+    provider = "postgresql"
+}
+
+model Group {
+    id        String         @id @default(uuid())
+    name      String
+    startDate DateTime       @map("start_date") @db.Date
+    createdAt DateTime       @default(now()) @map("created_at")
+    students  GroupStudent[]
+
+    @@map("groups")
+}
+
+model Student {
+    id        String         @id @default(uuid())
+    name      String
+    email     String         @unique
+    createdAt DateTime       @default(now()) @map("created_at")
+    groups    GroupStudent[]
+
+    @@map("students")
+}
+
+model GroupStudent {
+    groupId   String   @map("group_id")
+    studentId String   @map("student_id")
+    joinedAt  DateTime @default(now()) @map("joined_at")
+
+    group   Group   @relation(fields: [groupId], references: [id])
+    student Student @relation(fields: [studentId], references: [id])
+
+    @@id([groupId, studentId])
+    @@map("group_students")
+}
